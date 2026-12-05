@@ -196,6 +196,46 @@ describe('mapRequestTexts', () => {
     });
   });
 
+  it('messages の中の system の発言はテキストを置き換え、役割とキャッシュの指定は変えない', () => {
+    const mapped = mapRequestTexts(
+      {
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          { role: 'system', content: '途中の指示' },
+          { role: 'assistant', content: '返事' },
+          { role: 'user', content: '続けて' },
+          {
+            role: 'system',
+            content: [
+              {
+                type: 'text',
+                text: '途中の指示2',
+                cache_control: { type: 'ephemeral' },
+              },
+            ],
+          },
+        ],
+      },
+      (t, trust) => `${trust}:${t}`,
+    );
+    expect(mapped.messages[1]).toEqual({
+      role: 'system',
+      content: 'trusted:途中の指示',
+    });
+    expect(mapped.messages[4]).toEqual({
+      role: 'system',
+      content: [
+        {
+          type: 'text',
+          text: 'trusted:途中の指示2',
+          cache_control: { type: 'ephemeral' },
+        },
+      ],
+    });
+  });
+
   it('元のリクエストを変更せずに、置き換えた複製を返す', () => {
     const params: Anthropic.MessageCreateParamsNonStreaming = {
       model: 'claude-sonnet-5-5',
@@ -340,6 +380,32 @@ describe('collectRequestTextByTrust', () => {
     expect(result.untrusted).toBe(
       `${SOURCE_LOADED_TEXT}\n${SOURCE_LOADED_TEXT}\n`,
     );
+  });
+
+  it('messages の中の system の発言（文字列・テキストの配列）は、アプリの指示にする', () => {
+    const result = collectRequestTextByTrust(
+      {
+        ...base,
+        messages: [
+          { role: 'user', content: '指示' },
+          { role: 'system', content: '途中の指示' },
+          { role: 'assistant', content: '返事' },
+          { role: 'user', content: '続けて' },
+          {
+            role: 'system',
+            content: [
+              { type: 'text', text: '途中の指示1' },
+              { type: 'text', text: '途中の指示2' },
+            ],
+          },
+        ],
+      },
+      [],
+    );
+    expect(result.trusted).toBe(
+      '指示\n途中の指示\n続けて\n途中の指示1\n途中の指示2',
+    );
+    expect(result.untrusted).toBe('返事');
   });
 
   it('指示に埋め込んだ外からの内容は、外からの内容に移す（長いものから）', () => {
