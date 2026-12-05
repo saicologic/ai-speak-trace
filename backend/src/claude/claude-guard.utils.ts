@@ -46,17 +46,33 @@ export function mapRequestTexts(
           ? trusted(params.system)
           : params.system.map((b) => ({ ...b, text: trusted(b.text) })),
     }),
-    messages: params.messages.map((m) => ({
-      ...m,
-      content:
-        m.role === 'user'
-          ? mapContent(m.content, trusted, untrusted)
-          : // アプリが書いた固定の返事（untrusted-source.ts）は、アプリの指示として扱う
-            m.content === SOURCE_LOADED_TEXT
-            ? trusted(m.content)
-            : mapAssistantContent(m.content, untrusted, inspect),
-    })),
+    messages: params.messages.map((m): Anthropic.MessageParam => {
+      switch (m.role) {
+        case 'user':
+          return { ...m, content: mapContent(m.content, trusted, untrusted) };
+        case 'system':
+          return { ...m, content: mapSystemContent(m.content, trusted) };
+        case 'assistant':
+          return {
+            ...m,
+            content:
+              // アプリが書いた固定の返事（untrusted-source.ts）は、アプリの指示として扱う
+              m.content === SOURCE_LOADED_TEXT
+                ? trusted(m.content)
+                : mapAssistantContent(m.content, untrusted, inspect),
+          };
+      }
+    }),
   };
+}
+
+/** messages の中の system の発言（アプリが書いた指示）のテキストを置き換える */
+function mapSystemContent(
+  content: Anthropic.SystemMessageParam['content'],
+  fn: (text: string) => string,
+): Anthropic.SystemMessageParam['content'] {
+  if (typeof content === 'string') return fn(content);
+  return content.map((b) => ({ ...b, text: fn(b.text) }));
 }
 
 /**
@@ -64,10 +80,10 @@ export function mapRequestTexts(
  * 検索結果の本文（encrypted_content）と思考の署名は Anthropic が生成した暗号化データで、読めないためチェックしない
  */
 function mapAssistantContent(
-  content: Anthropic.MessageParam['content'],
+  content: Anthropic.MessageContentParam,
   fn: (text: string) => string,
   inspect: (text: string) => void,
-): Anthropic.MessageParam['content'] {
+): Anthropic.MessageContentParam {
   if (typeof content === 'string') return fn(content);
   return content.map((block): Anthropic.ContentBlockParam => {
     switch (block.type) {
@@ -107,10 +123,10 @@ function mapAssistantContent(
 
 /** user の発言のテキストを置き換える（テキストは trusted、文書とツールの結果は untrusted） */
 function mapContent(
-  content: Anthropic.MessageParam['content'],
+  content: Anthropic.MessageContentParam,
   trusted: (text: string) => string,
   untrusted: (text: string) => string,
-): Anthropic.MessageParam['content'] {
+): Anthropic.MessageContentParam {
   if (typeof content === 'string') return trusted(content);
   return content.map((block) => mapBlock(block, trusted, untrusted));
 }
