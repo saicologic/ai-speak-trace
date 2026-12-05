@@ -1,5 +1,4 @@
 import { INestApplication } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
 import type { Express } from 'express';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
@@ -7,8 +6,7 @@ import { join } from 'path';
 import { IncomingMessage, ServerResponse, type RequestListener } from 'http';
 import { Socket } from 'net';
 import { Duplex } from 'stream';
-import { configureApp } from '../app-setup';
-import { AppModule } from '../app.module';
+import { configureApp, createApp } from '../app-setup';
 import { hasValidToken, resolveApiToken } from './api-token';
 
 const TOKEN = 'a'.repeat(64);
@@ -171,7 +169,8 @@ describe('アプリ全体（configureApp）', () => {
     process.env.DATA_DIR = dataDir;
     process.env.SETTINGS_FILE = join(dataDir, 'settings.json');
     process.env.SECRET_STORE = 'file';
-    app = await NestFactory.create(AppModule, { logger: false });
+    // main.ts と同じく、ExpressAdapter を明示して作る
+    app = await createApp({ logger: false });
     configureApp(app, TOKEN);
     await app.init();
     handler = app.getHttpAdapter().getInstance() as RequestListener;
