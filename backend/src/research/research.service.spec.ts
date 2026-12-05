@@ -883,7 +883,7 @@ describe('evaluate の relevance', () => {
           no_sensitive_inference: { passed: true, detail: '' },
           no_individual_judgement: { passed: true, detail: '' },
         },
-      } as unknown as RawJudgement,
+      },
       ['ハーネス'],
     );
     expect(evaluation.relevance.map((r) => r.keyword)).toEqual(['ハーネス']);

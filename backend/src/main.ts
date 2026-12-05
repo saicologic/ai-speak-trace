@@ -1,7 +1,5 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
 import { SettingsService } from './settings/settings.service';
-import { configureApp } from './app-setup';
+import { configureApp, createApp } from './app-setup';
 import { resolveApiToken } from './security/api-token';
 import {
   createEgressFileLogger,
@@ -36,7 +34,7 @@ async function bootstrap() {
   // pkg でまとめた sidecar では process.pkg がある
   const packaged = 'pkg' in process;
   const apiToken = resolveApiToken(process.env, packaged);
-  const app = await NestFactory.create(AppModule);
+  const app = await createApp();
 
   configureApp(app, apiToken);
 
