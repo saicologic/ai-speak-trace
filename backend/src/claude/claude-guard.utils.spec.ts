@@ -241,6 +241,33 @@ describe('collectRequestText（assistant の発言）', () => {
     ).toThrow('チェックできない内容');
   });
 
+  it('messages の中の system の発言の引用が null・空のときは、例外にせずテキストを置き換える', () => {
+    const mapped = mapRequestTexts(
+      {
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          {
+            role: 'system',
+            content: [
+              { type: 'text', text: '指示1', citations: null },
+              { type: 'text', text: '指示2', citations: [] },
+            ],
+          },
+        ],
+      },
+      (t) => `[${t}]`,
+    );
+    expect(mapped.messages[1]).toEqual({
+      role: 'system',
+      content: [
+        { type: 'text', text: '[指示1]', citations: null },
+        { type: 'text', text: '[指示2]', citations: [] },
+      ],
+    });
+  });
+
   it('型にない役割の発言があれば、チェックせずに送らないよう例外を投げる', () => {
     expect(() =>
       collectRequestText({
