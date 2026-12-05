@@ -1,5 +1,19 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, NestApplicationOptions } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { ExpressAdapter } from '@nestjs/platform-express';
+import { AppModule } from './app.module';
 import { API_TOKEN_HEADER, apiTokenMiddleware } from './security/api-token';
+
+/**
+ * アプリを作る
+ * NestJS 12 は、アダプターを渡さないと import('@nestjs/platform-express') で読む。
+ * pkg でまとめた sidecar のバイナリではこの import() が失敗するため、ExpressAdapter を明示して渡す
+ */
+export async function createApp(
+  options?: NestApplicationOptions,
+): Promise<INestApplication> {
+  return NestFactory.create(AppModule, new ExpressAdapter(), options);
+}
 
 /**
  * 待ち受ける前のアプリの設定（トークンの確認・CORS・API のプレフィックス）
