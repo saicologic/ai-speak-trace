@@ -61,6 +61,11 @@ export function mapRequestTexts(
                 ? trusted(m.content)
                 : mapAssistantContent(m.content, untrusted, inspect),
           };
+        default:
+          // 型にない役割は、チェックせずに送らないよう例外を投げる
+          throw new UnsupportedContentError(
+            `Guardrails でチェックできない内容です: ${(m as { role: string }).role}`,
+          );
       }
     }),
   };
