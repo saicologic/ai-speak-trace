@@ -56,7 +56,7 @@ export function registerAuditedTool<Shape extends z.ZodRawShape>(
     args: z.infer<z.ZodObject<Shape>>,
   ): Promise<CallToolResult> => {
     const at = ctx.now().toISOString();
-    const auditArgs = await redactArgs(ctx, args as Record<string, unknown>);
+    const auditArgs = await redactArgs(ctx, args);
     try {
       const { result, returned, sources } = await handler(args);
       await ctx.audit.append({

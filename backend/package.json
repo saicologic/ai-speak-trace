@@ -5,6 +5,9 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24.9.0"
+  },
   "scripts": {
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
@@ -17,11 +20,11 @@
     "mcp:inspect": "bash scripts/mcp-inspect.sh",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "lint:check": "eslint \"{src,apps,libs,test}/**/*.ts\"",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage",
-    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "test:cov": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
+    "test:debug": "node --experimental-vm-modules --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
     "pkg": "npm run build && pkg .",
     "pkg:mac-arm64": "npm run build && pkg . --targets node24-macos-arm64 --no-bytecode --public-packages \"*\" --public --options jitless --output ../src-tauri/binaries/nestjs-server-aarch64-apple-darwin",
     "pkg:mac-x64": "npm run build && pkg . --targets node24-macos-x64 --output ../src-tauri/binaries/nestjs-server-x86_64-apple-darwin"
@@ -44,11 +47,11 @@
     "@aws-sdk/credential-provider-env": "^3.972.86",
     "@aws-sdk/credential-provider-ini": "^3.972.14",
     "@modelcontextprotocol/sdk": "^1.32.1",
-    "@nestjs/common": "^11.0.1",
-    "@nestjs/config": "^4.0.4",
-    "@nestjs/core": "^11.0.1",
-    "@nestjs/platform-express": "^11.1.17",
-    "@nestjs/serve-static": "^5.0.4",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/config": "^12.1.1",
+    "@nestjs/core": "^12.6.3",
+    "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/serve-static": "^12.1.1",
     "@smithy/property-provider": "^4.2.10",
     "axios": "^1.18.1",
     "form-data": "^4.0.6",
@@ -60,9 +63,9 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.18.0",
-    "@nestjs/cli": "^11.0.0",
-    "@nestjs/schematics": "^11.0.0",
-    "@nestjs/testing": "^11.0.1",
+    "@nestjs/cli": "^12.0.15",
+    "@nestjs/schematics": "^12.0.17",
+    "@nestjs/testing": "^12.6.3",
     "@types/express": "^5.0.0",
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.0.0",
@@ -79,12 +82,12 @@
     "prettier": "^3.4.2",
     "source-map-support": "^0.5.21",
     "supertest": "^7.3.2",
-    "ts-jest": "^29.2.5",
+    "ts-jest": "^29.4.15",
     "ts-loader": "^9.5.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.7.3",
-    "typescript-eslint": "^8.20.0"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0"
   },
   "overrides": {
     "multer": "^2.5.0",
@@ -104,9 +107,6 @@
     "transform": {
       "^.+\\.(t|j)s$": "ts-jest"
     },
-    "transformIgnorePatterns": [
-      "node_modules/(?!(uuid)/)"
-    ],
     "collectCoverageFrom": [
       "**/*.(t|j)s"
     ],

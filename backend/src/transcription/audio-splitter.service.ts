@@ -38,14 +38,14 @@ export class AudioSplitterService {
     const ffmpegPath = this.getFfmpegPath();
     try {
       // ffmpegは-i指定のみだとexit code 1になるがstderrにduration情報が出る
-      const { stderr } = (await execFileAsync(ffmpegPath, [
+      const { stderr } = await execFileAsync(ffmpegPath, [
         '-i',
         filePath,
       ]).catch((err: { stderr?: string; code?: number }) => {
         // exit code 1は正常（入力のみ指定時の期待動作）
         if (err.stderr) return { stderr: err.stderr };
         throw err;
-      })) as { stderr: string };
+      });
 
       const match = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/.exec(stderr);
       if (!match) {
