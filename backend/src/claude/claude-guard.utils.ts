@@ -71,13 +71,23 @@ export function mapRequestTexts(
   };
 }
 
-/** messages の中の system の発言（アプリが書いた指示）のテキストを置き換える */
+/**
+ * messages の中の system の発言（アプリが書いた指示）のテキストを置き換える
+ * 引用（citations）の本文は外から来た内容で、アプリの指示として確かめられないため、送らないよう例外を投げる
+ */
 function mapSystemContent(
   content: Anthropic.SystemMessageParam['content'],
   fn: (text: string) => string,
 ): Anthropic.SystemMessageParam['content'] {
   if (typeof content === 'string') return fn(content);
-  return content.map((b) => ({ ...b, text: fn(b.text) }));
+  return content.map((b) => {
+    if (b.citations?.length) {
+      throw new UnsupportedContentError(
+        'Guardrails でチェックできない内容です: system.text.citations',
+      );
+    }
+    return { ...b, text: fn(b.text) };
+  });
 }
 
 /**
