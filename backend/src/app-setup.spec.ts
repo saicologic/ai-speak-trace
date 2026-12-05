@@ -1,6 +1,8 @@
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { createApp } from './app-setup';
 import { AppModule } from './app.module';
 
@@ -40,5 +42,15 @@ describe('createApp', () => {
 
   it('NestFactory.create が作ったアプリを返す', async () => {
     await expect(createApp()).resolves.toBe(app);
+  });
+});
+
+describe('main.ts', () => {
+  // main.ts は読み込むだけで設定・キーチェーンを読み、外への通信を絞るため、ソースで確かめる
+  const source = readFileSync(join(__dirname, 'main.ts'), 'utf-8');
+
+  it('createApp でアプリを作る（NestFactory.create を直接呼ぶと、pkg のバイナリが起動しない）', () => {
+    expect(source).toMatch(/\bcreateApp\(/);
+    expect(source).not.toMatch(/\bNestFactory\b/);
   });
 });
