@@ -184,6 +184,10 @@ AI Speak Trace.app (Tauri)
 
 CI とコードレビューでは確かめられない動作を Claude Code に確かめてもらう方法と、PR の「## 自動テスト項目」の書き方は、[AI に動作確認を頼む](ai-testing.md)を参照してください。
 
+### 依存の更新と Audit
+
+Audit（依存の脆弱性の確認）の仕組みと、`main` に脆弱性が残ってほかの PR が赤くなったときの直し方・PR の流し直し方（Dependabot の PR の「Update branch」の設定を含む）は、[依存の更新と Audit](dependency-updates.md)を参照してください。
+
 ## ディレクトリ構成
 
 ```
