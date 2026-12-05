@@ -210,6 +210,37 @@ describe('collectRequestText（assistant の発言）', () => {
     ]);
   });
 
+  it('messages の中の system の発言に引用（citations）が付いていれば、チェックせずに送らないよう例外を投げる', () => {
+    expect(() =>
+      collectRequestText({
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          {
+            role: 'system',
+            content: [
+              {
+                type: 'text',
+                text: '途中の指示',
+                citations: [
+                  {
+                    type: 'char_location',
+                    cited_text: '外からの内容',
+                    document_index: 0,
+                    document_title: null,
+                    start_char_index: 0,
+                    end_char_index: 6,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    ).toThrow('チェックできない内容');
+  });
+
   it('型にない役割の発言があれば、チェックせずに送らないよう例外を投げる', () => {
     expect(() =>
       collectRequestText({
