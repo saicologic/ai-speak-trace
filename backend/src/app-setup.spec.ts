@@ -37,4 +37,8 @@ describe('createApp', () => {
       options,
     );
   });
+
+  it('NestFactory.create が作ったアプリを返す', async () => {
+    await expect(createApp()).resolves.toBe(app);
+  });
 });
