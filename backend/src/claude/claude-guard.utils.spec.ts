@@ -1,5 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import {
+  collectImmutableRequestTexts,
   collectRequestText,
   collectRequestTextByTrust,
   collectResponseText,
@@ -171,6 +172,55 @@ describe('collectRequestText（assistant の発言）', () => {
               } as unknown as Anthropic.ContentBlockParam,
             ],
           },
+        ],
+      }),
+    ).toThrow('チェックできない内容');
+  });
+
+  it('messages の中の system の発言も順に集め、書き換えられないテキストには含めない', () => {
+    const params: Anthropic.MessageCreateParamsNonStreaming = {
+      model: 'claude-sonnet-5-5',
+      max_tokens: 100,
+      messages: [
+        { role: 'user', content: '指示' },
+        { role: 'system', content: '途中の指示' },
+        assistantTurn,
+        { role: 'user', content: '続けて' },
+        {
+          role: 'system',
+          content: [{ type: 'text', text: '途中の指示2' }],
+        },
+      ],
+    };
+    expect(collectRequestText(params).split('\n')).toEqual([
+      '指示',
+      '途中の指示',
+      '考え',
+      '{"query":"検索語"}',
+      '記事の題名',
+      '本文',
+      '引用本文',
+      '続けて',
+      '途中の指示2',
+    ]);
+    expect(collectImmutableRequestTexts(params)).toEqual([
+      '考え',
+      '{"query":"検索語"}',
+      '記事の題名',
+    ]);
+  });
+
+  it('型にない役割の発言があれば、チェックせずに送らないよう例外を投げる', () => {
+    expect(() =>
+      collectRequestText({
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          {
+            role: 'developer',
+            content: '外からの内容',
+          } as unknown as Anthropic.MessageParam,
         ],
       }),
     ).toThrow('チェックできない内容');
@@ -406,6 +456,21 @@ describe('collectRequestTextByTrust', () => {
       '指示\n途中の指示\n続けて\n途中の指示1\n途中の指示2',
     );
     expect(result.untrusted).toBe('返事');
+  });
+
+  it('messages の中の system の発言に埋め込んだ外からの内容は、外からの内容に移す', () => {
+    const result = collectRequestTextByTrust(
+      {
+        ...base,
+        messages: [
+          { role: 'user', content: '指示' },
+          { role: 'system', content: '次の発言を見て: Aさん: こんにちは' },
+        ],
+      },
+      ['Aさん: こんにちは'],
+    );
+    expect(result.trusted).toBe('指示\n次の発言を見て: \n');
+    expect(result.untrusted).toBe('Aさん: こんにちは');
   });
 
   it('指示に埋め込んだ外からの内容は、外からの内容に移す（長いものから）', () => {
