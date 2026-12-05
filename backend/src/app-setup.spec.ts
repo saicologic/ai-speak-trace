@@ -25,4 +25,16 @@ describe('createApp', () => {
       undefined,
     );
   });
+
+  it('渡したオプションを、そのまま NestFactory.create に渡す', async () => {
+    const options = { logger: false as const };
+
+    await createApp(options);
+
+    expect(create).toHaveBeenCalledWith(
+      AppModule,
+      expect.any(ExpressAdapter),
+      options,
+    );
+  });
 });
