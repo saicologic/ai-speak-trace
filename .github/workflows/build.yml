@@ -87,8 +87,17 @@ jobs:
       - name: バックエンドsidecarバイナリ生成
         run: npm run pkg:backend
 
-      # リリース作成なし・署名ありでビルドのみ実行
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      # Dependabot の PR かどうかで、tauri-action のステップを2つに分ける。
+      # Dependabot が動かす実行には Actions の secrets が渡らず、APPLE_CERTIFICATE などが空のまま
+      # tauri.conf.json の signingIdentity で署名しようとして、証明書の読み込みで失敗するため。
+      # Dependabot 用の secrets に証明書を入れると、更新した依存の install スクリプトが証明書を読めるため、入れない。
+      # 署名・公証は release.yml で確かめる。
+      # 条件は github.actor ではなく PR の作成者で見る（人が動かし直しても、Dependabot の PR には secrets が渡らないため）。
+
+      # Dependabot の PR 以外: リリース作成なし・署名ありでビルドのみ実行
+      - name: ビルド（署名あり）
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -99,6 +108,16 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         with:
           args: '--target aarch64-apple-darwin'
+
+      # Dependabot の PR: 署名せずにビルドのみ実行
+      # Apple の env は空の文字列でも渡すと署名しようとするため、キーごと書かない
+      - name: ビルド（署名なし・Dependabot）
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: '--target aarch64-apple-darwin --no-sign'
 
   # 必須チェック「build」。changes が失敗した・ビルドが必要なのに成功しなかった場合は失敗にする
   # （needs のジョブが失敗すると後のジョブは skipped になり、成功として扱われるため、always() で必ず動かす）

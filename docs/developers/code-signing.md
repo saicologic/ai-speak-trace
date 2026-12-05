@@ -182,6 +182,10 @@ env:
   APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 ```
 
+**`.github/workflows/build.yml`（PR のビルド）**
+
+Dependabot の PR のビルドは、署名しない（`--no-sign`）。Dependabot が動かす実行には Actions の secrets が渡らないため。Dependabot 用の secrets に証明書は入れない（更新した依存の install スクリプトが証明書を読めるため）。署名・公証は `release.yml` で確かめる。
+
 ---
 
 ## トラブルシューティング
