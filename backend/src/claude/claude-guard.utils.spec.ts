@@ -1,5 +1,6 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import {
+  collectImmutableRequestTexts,
   collectRequestText,
   collectRequestTextByTrust,
   collectResponseText,
@@ -175,6 +176,113 @@ describe('collectRequestText（assistant の発言）', () => {
       }),
     ).toThrow('チェックできない内容');
   });
+
+  it('messages の中の system の発言も順に集め、書き換えられないテキストには含めない', () => {
+    const params: Anthropic.MessageCreateParamsNonStreaming = {
+      model: 'claude-sonnet-5-5',
+      max_tokens: 100,
+      messages: [
+        { role: 'user', content: '指示' },
+        { role: 'system', content: '途中の指示' },
+        assistantTurn,
+        { role: 'user', content: '続けて' },
+        {
+          role: 'system',
+          content: [{ type: 'text', text: '途中の指示2' }],
+        },
+      ],
+    };
+    expect(collectRequestText(params).split('\n')).toEqual([
+      '指示',
+      '途中の指示',
+      '考え',
+      '{"query":"検索語"}',
+      '記事の題名',
+      '本文',
+      '引用本文',
+      '続けて',
+      '途中の指示2',
+    ]);
+    expect(collectImmutableRequestTexts(params)).toEqual([
+      '考え',
+      '{"query":"検索語"}',
+      '記事の題名',
+    ]);
+  });
+
+  it('messages の中の system の発言に引用（citations）が付いていれば、チェックせずに送らないよう例外を投げる', () => {
+    expect(() =>
+      collectRequestText({
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          {
+            role: 'system',
+            content: [
+              {
+                type: 'text',
+                text: '途中の指示',
+                citations: [
+                  {
+                    type: 'char_location',
+                    cited_text: '外からの内容',
+                    document_index: 0,
+                    document_title: null,
+                    start_char_index: 0,
+                    end_char_index: 6,
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      }),
+    ).toThrow('チェックできない内容');
+  });
+
+  it('messages の中の system の発言の引用が null・空のときは、例外にせずテキストを置き換える', () => {
+    const mapped = mapRequestTexts(
+      {
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          {
+            role: 'system',
+            content: [
+              { type: 'text', text: '指示1', citations: null },
+              { type: 'text', text: '指示2', citations: [] },
+            ],
+          },
+        ],
+      },
+      (t) => `[${t}]`,
+    );
+    expect(mapped.messages[1]).toEqual({
+      role: 'system',
+      content: [
+        { type: 'text', text: '[指示1]', citations: null },
+        { type: 'text', text: '[指示2]', citations: [] },
+      ],
+    });
+  });
+
+  it('型にない役割の発言があれば、チェックせずに送らないよう例外を投げる', () => {
+    expect(() =>
+      collectRequestText({
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          {
+            role: 'developer',
+            content: '外からの内容',
+          } as unknown as Anthropic.MessageParam,
+        ],
+      }),
+    ).toThrow('チェックできない内容');
+  });
 });
 
 describe('mapRequestTexts', () => {
@@ -193,6 +301,46 @@ describe('mapRequestTexts', () => {
     expect(content[3]).toMatchObject({
       text: '[本文]',
       citations: [{ cited_text: '[引用本文]' }],
+    });
+  });
+
+  it('messages の中の system の発言はテキストを置き換え、役割とキャッシュの指定は変えない', () => {
+    const mapped = mapRequestTexts(
+      {
+        model: 'claude-sonnet-5-5',
+        max_tokens: 100,
+        messages: [
+          { role: 'user', content: '指示' },
+          { role: 'system', content: '途中の指示' },
+          { role: 'assistant', content: '返事' },
+          { role: 'user', content: '続けて' },
+          {
+            role: 'system',
+            content: [
+              {
+                type: 'text',
+                text: '途中の指示2',
+                cache_control: { type: 'ephemeral' },
+              },
+            ],
+          },
+        ],
+      },
+      (t, trust) => `${trust}:${t}`,
+    );
+    expect(mapped.messages[1]).toEqual({
+      role: 'system',
+      content: 'trusted:途中の指示',
+    });
+    expect(mapped.messages[4]).toEqual({
+      role: 'system',
+      content: [
+        {
+          type: 'text',
+          text: 'trusted:途中の指示2',
+          cache_control: { type: 'ephemeral' },
+        },
+      ],
     });
   });
 
@@ -340,6 +488,47 @@ describe('collectRequestTextByTrust', () => {
     expect(result.untrusted).toBe(
       `${SOURCE_LOADED_TEXT}\n${SOURCE_LOADED_TEXT}\n`,
     );
+  });
+
+  it('messages の中の system の発言（文字列・テキストの配列）は、アプリの指示にする', () => {
+    const result = collectRequestTextByTrust(
+      {
+        ...base,
+        messages: [
+          { role: 'user', content: '指示' },
+          { role: 'system', content: '途中の指示' },
+          { role: 'assistant', content: '返事' },
+          { role: 'user', content: '続けて' },
+          {
+            role: 'system',
+            content: [
+              { type: 'text', text: '途中の指示1' },
+              { type: 'text', text: '途中の指示2' },
+            ],
+          },
+        ],
+      },
+      [],
+    );
+    expect(result.trusted).toBe(
+      '指示\n途中の指示\n続けて\n途中の指示1\n途中の指示2',
+    );
+    expect(result.untrusted).toBe('返事');
+  });
+
+  it('messages の中の system の発言に埋め込んだ外からの内容は、外からの内容に移す', () => {
+    const result = collectRequestTextByTrust(
+      {
+        ...base,
+        messages: [
+          { role: 'user', content: '指示' },
+          { role: 'system', content: '次の発言を見て: Aさん: こんにちは' },
+        ],
+      },
+      ['Aさん: こんにちは'],
+    );
+    expect(result.trusted).toBe('指示\n次の発言を見て: \n');
+    expect(result.untrusted).toBe('Aさん: こんにちは');
   });
 
   it('指示に埋め込んだ外からの内容は、外からの内容に移す（長いものから）', () => {
