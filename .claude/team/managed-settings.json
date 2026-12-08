@@ -172,6 +172,11 @@
             "type": "command",
             "command": "/opt/claude-code-team/bin/reply-language-check.sh",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/opt/claude-code-team/bin/stop-sound.sh",
+            "timeout": 5
           }
         ]
       }
