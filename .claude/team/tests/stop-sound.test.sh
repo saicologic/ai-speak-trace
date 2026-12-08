@@ -63,9 +63,9 @@ status=$?
 sleep 0.5
 [ ! -e "$log" ] && ok || ng "音のファイルがないのに afplay を呼んだ"
 
-# 音が鳴り終わるのを待たずに終わる（Claude Code と同じく、出力をパイプで受けて測る。afplay が5秒かかっても2秒以内に戻る）
+# 音が鳴り終わるのを待たずに終わる（Claude Code と同じく、出力（stdout・stderr）をパイプで受けて測る。afplay が5秒かかっても2秒以内に戻る）
 start=$(date +%s)
-out=$(printf '%s' "$input" | STOP_SOUND_FILE="$sound" PATH="$tmp/slow:$PATH" bash "$HOOK")
+out=$(printf '%s' "$input" | STOP_SOUND_FILE="$sound" PATH="$tmp/slow:$PATH" bash "$HOOK" 2>&1)
 elapsed=$(( $(date +%s) - start ))
 [ "$elapsed" -le 2 ] && ok || ng "音が鳴り終わるのを待った（${elapsed}秒）"
 
