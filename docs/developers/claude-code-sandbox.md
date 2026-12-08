@@ -154,6 +154,7 @@ hook は managed settings からだけ動かし（`allowManagedHooksOnly`）、�
 | `playwright-navigate-post.sh` | Playwright MCP でページ・タブを開いた後 | 確認で許可して開けたサイトを、許可したサイトの一覧に足す（1 つずつ順に動く） | 足さずに理由を伝える（次も確認が出る） |
 | `watch-pr-checks.sh` | Bash を動かした後 | push・PR の作成の後に、`wait-pr-checks.sh` で CI と CodeRabbit を監視するよう伝える | 何もしない |
 | `reply-language-check.sh` | 返答の終わり（Stop） | 返答の最後のメッセージが英語なら、日本語で書き直させる（下の「[返答の言語の確認](#返答の言語の確認)」） | 止めない |
+| `stop-sound.sh` | 返答の終わり（Stop） | macOS の `afplay` で `Glass.aiff` を鳴らす（Orca の通知は、Claude Code のペインを表示している間は来ないため）。鳴り終わるのを待たない | 鳴らさない（`afplay`・音のファイルがなければ何もしない） |
 
 ## サンドボックスの中での開発
 

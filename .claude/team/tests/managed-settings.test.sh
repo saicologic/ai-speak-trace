@@ -113,6 +113,9 @@ fi
 # 返答の最後のメッセージが英語のときは、止めて日本語で書き直させる（返答は日本語で書く決まりのため）
 expect "Stop で reply-language-check.sh を、command の hook として動かす" \
   '[.hooks.Stop[]? | .hooks[] | select(.type == "command" and .command == "/opt/claude-code-team/bin/reply-language-check.sh")] | length == 1' "$M"
+# Orca の通知は、Claude Code のペインを表示している間は来ないため、応答の終わりを音で知らせる
+expect "Stop で stop-sound.sh を、command の hook として動かす" \
+  '[.hooks.Stop[]? | .hooks[] | select(.type == "command" and .command == "/opt/claude-code-team/bin/stop-sound.sh")] | length == 1' "$M"
 
 # 権限
 expect "確認を飛ばす github.sh --skip は、ユーザーに確かめる（ask）" '.permissions.ask | index("Bash(/opt/claude-code-team/bin/github.sh --skip *)") != null' "$M"
