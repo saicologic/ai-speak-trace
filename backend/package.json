@@ -45,7 +45,7 @@
     "@anthropic-ai/sdk": "^0.78.0",
     "@aws-sdk/client-bedrock-runtime": "^3.1001.0",
     "@aws-sdk/credential-provider-env": "^3.972.86",
-    "@aws-sdk/credential-provider-ini": "^3.972.14",
+    "@aws-sdk/credential-provider-ini": "^3.973.34",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
