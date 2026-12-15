@@ -7,6 +7,12 @@ updates:
     labels:
       - "dependencies"
       - "backend"
+    # @types/node の major は、実行時の Node（.nvmrc・サイドカーの pkg の targets）の major に合わせる。
+    # 型だけ新しくすると、実行時の Node にない API を書いても型のチェックで止まらないため。
+    # Node の major を上げるときに、手で一緒に上げる
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
