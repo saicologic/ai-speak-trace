@@ -97,7 +97,7 @@ jobs:
       # Dependabot の PR 以外: リリース作成なし・署名ありでビルドのみ実行
       - name: ビルド（署名あり）
         if: github.event.pull_request.user.login != 'dependabot[bot]'
-        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -113,7 +113,7 @@ jobs:
       # Apple の env は空の文字列でも渡すと署名しようとするため、キーごと書かない
       - name: ビルド（署名なし・Dependabot）
         if: github.event.pull_request.user.login == 'dependabot[bot]'
-        uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
