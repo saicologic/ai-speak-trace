@@ -46,7 +46,7 @@
     "@aws-sdk/client-bedrock-runtime": "^3.1001.0",
     "@aws-sdk/credential-provider-env": "^3.972.86",
     "@aws-sdk/credential-provider-ini": "^3.973.35",
-    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@nestjs/common": "^12.6.3",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.6.3",
