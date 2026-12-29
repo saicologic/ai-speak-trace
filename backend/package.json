@@ -48,7 +48,7 @@
     "@aws-sdk/credential-provider-ini": "^3.973.35",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@nestjs/common": "^12.6.3",
-    "@nestjs/config": "^12.1.1",
+    "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
     "@nestjs/serve-static": "^12.1.1",
